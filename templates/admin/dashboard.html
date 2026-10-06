@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - MedTrack{% endblock %}
+{% block header_title %}Admin Control Center{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 24px;">
+  <h2>System Overview</h2>
+  <p style="color: var(--text-muted); font-size: 0.9rem;">Real-time healthcare metrics and administrative controls</p>
+</div>
+
+<!-- Key Performance Indicators (KPI Grid) -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-info">
+      <h4>Total Patients</h4>
+      <div class="stat-number">{{ stats.total_patients }}</div>
+    </div>
+    <div class="stat-icon icon-blue">👨‍👩‍👧‍👦</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-info">
+      <h4>Total Doctors</h4>
+      <div class="stat-number">{{ stats.total_doctors }}</div>
+    </div>
+    <div class="stat-icon icon-teal">👨‍⚕️</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-info">
+      <h4>Appointments</h4>
+      <div class="stat-number">{{ stats.total_appointments }}</div>
+    </div>
+    <div class="stat-icon icon-amber">📅</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-info">
+      <h4>Medical Records</h4>
+      <div class="stat-number">{{ stats.total_records }}</div>
+    </div>
+    <div class="stat-icon icon-green">📋</div>
+  </div>
+</div>
+
+<!-- Appointments Status Breakdown -->
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Recent System Appointments</h3>
+    <a href="{{ url_for('admin.appointments') }}" class="btn btn-secondary btn-sm">View All Appointments</a>
+  </div>
+  <div class="card-body" style="padding: 0;">
+    {% if recent_appts %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Patient</th>
+              <th>Doctor</th>
+              <th>Date & Time</th>
+              <th>Reason</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for appt in recent_appts %}
+              <tr>
+                <td><code>{{ appt.appointment_id }}</code></td>
+                <td><strong>{{ appt.patient_name }}</strong></td>
+                <td>{{ appt.doctor_name }} <br><small style="color: var(--text-muted);">{{ appt.doctor_specialization }}</small></td>
+                <td>{{ appt.appointment_date }} at {{ appt.appointment_time }}</td>
+                <td>{{ appt.reason }}</td>
+                <td>
+                  <span class="badge badge-{{ appt.status.lower() }}">{{ appt.status }}</span>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-state-icon">📅</div>
+        <p>No appointments recorded in the system yet.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

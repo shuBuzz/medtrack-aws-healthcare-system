@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Doctor Dashboard - MedTrack{% endblock %}
+{% block header_title %}Doctor Clinical Portal{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between;">
+  <div>
+    <h2>Welcome, {{ doctor.name if doctor else current_user.name }}!</h2>
+    <p style="color: var(--text-muted); font-size: 0.9rem;">Specialization: <strong>{{ doctor.specialization if doctor else 'General Medicine' }}</strong></p>
+  </div>
+  <a href="{{ url_for('doctor.add_record') }}" class="btn btn-primary">✍️ Log Diagnosis / Prescription</a>
+</div>
+
+<!-- Doctor Stats Grid -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-info">
+      <h4>Total Appointments</h4>
+      <div class="stat-number">{{ stats.total_appointments }}</div>
+    </div>
+    <div class="stat-icon icon-blue">📅</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-info">
+      <h4>Pending Requests</h4>
+      <div class="stat-number">{{ stats.pending_appointments }}</div>
+    </div>
+    <div class="stat-icon icon-amber">⏳</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-info">
+      <h4>Confirmed Visits</h4>
+      <div class="stat-number">{{ stats.confirmed_appointments }}</div>
+    </div>
+    <div class="stat-icon icon-teal">✅</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-info">
+      <h4>Diagnoses Logged</h4>
+      <div class="stat-number">{{ stats.total_records }}</div>
+    </div>
+    <div class="stat-icon icon-green">✍️</div>
+  </div>
+</div>
+
+<!-- Doctor Assigned Appointments -->
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Assigned Appointments Schedule</h3>
+    <a href="{{ url_for('doctor.appointments') }}" class="btn btn-secondary btn-sm">Manage All</a>
+  </div>
+  <div class="card-body" style="padding: 0;">
+    {% if appointments %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Patient Name</th>
+              <th>Date & Time</th>
+              <th>Reason / Symptoms</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for appt in appointments %}
+              <tr>
+                <td><code>{{ appt.appointment_id }}</code></td>
+                <td><strong>{{ appt.patient_name }}</strong></td>
+                <td>{{ appt.appointment_date }} at {{ appt.appointment_time }}</td>
+                <td>{{ appt.reason }}</td>
+                <td><span class="badge badge-{{ appt.status.lower() }}">{{ appt.status }}</span></td>
+                <td>
+                  {% if appt.status != 'Completed' %}
+                    <a href="{{ url_for('doctor.add_record', appointment_id=appt.appointment_id) }}" class="btn btn-primary btn-sm">Add Diagnosis</a>
+                  {% else %}
+                    <span style="color: var(--text-muted); font-size: 0.8rem;">Completed</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-state-icon">📅</div>
+        <p>No appointments assigned to you currently.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

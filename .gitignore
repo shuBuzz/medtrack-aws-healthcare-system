@@ -1,0 +1,35 @@
+# Python byte-code
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+
+# Virtual Environment
+venv/
+env/
+ENV/
+.venv/
+
+# Environment Variables & Secrets
+.env
+!.env.example
+*.pem
+*.key
+credentials
+credentials.json
+secrets.json
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS Generated
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+/var/log/medtrack/

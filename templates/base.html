@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}MedTrack - Healthcare Management System{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+{% if current_user %}
+<div class="app-container">
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">
+        <span class="logo-icon">+</span>
+        <span class="brand-text">MedTrack</span>
+      </div>
+    </div>
+    
+    <div style="padding: 10px 20px;">
+      <span class="sidebar-role-badge">{{ current_user.role }}</span>
+    </div>
+
+    <ul class="sidebar-menu">
+      {% if current_user.role == 'admin' %}
+        <li><a href="{{ url_for('admin.dashboard') }}" class="{% if request.endpoint == 'admin.dashboard' %}active{% endif %}">📊 <span class="menu-text">Dashboard</span></a></li>
+        <li><a href="{{ url_for('admin.patients') }}" class="{% if request.endpoint == 'admin.patients' %}active{% endif %}">👨‍👩‍👧‍👦 <span class="menu-text">Patients</span></a></li>
+        <li><a href="{{ url_for('admin.doctors') }}" class="{% if request.endpoint == 'admin.doctors' %}active{% endif %}">👨‍⚕️ <span class="menu-text">Doctors</span></a></li>
+        <li><a href="{{ url_for('admin.appointments') }}" class="{% if request.endpoint == 'admin.appointments' %}active{% endif %}">📅 <span class="menu-text">Appointments</span></a></li>
+        <li><a href="{{ url_for('admin.records') }}" class="{% if request.endpoint == 'admin.records' %}active{% endif %}">📋 <span class="menu-text">Medical Records</span></a></li>
+      
+      {% elif current_user.role == 'patient' %}
+        <li><a href="{{ url_for('patient.dashboard') }}" class="{% if request.endpoint == 'patient.dashboard' %}active{% endif %}">📊 <span class="menu-text">Dashboard</span></a></li>
+        <li><a href="{{ url_for('patient.book') }}" class="{% if request.endpoint == 'patient.book' %}active{% endif %}">➕ <span class="menu-text">Book Appointment</span></a></li>
+        <li><a href="{{ url_for('patient.appointments') }}" class="{% if request.endpoint == 'patient.appointments' %}active{% endif %}">📅 <span class="menu-text">My Appointments</span></a></li>
+        <li><a href="{{ url_for('patient.medical_history') }}" class="{% if request.endpoint == 'patient.medical_history' %}active{% endif %}">📋 <span class="menu-text">Medical History</span></a></li>
+        <li><a href="{{ url_for('patient.profile') }}" class="{% if request.endpoint == 'patient.profile' %}active{% endif %}">👤 <span class="menu-text">My Profile</span></a></li>
+      
+      {% elif current_user.role == 'doctor' %}
+        <li><a href="{{ url_for('doctor.dashboard') }}" class="{% if request.endpoint == 'doctor.dashboard' %}active{% endif %}">📊 <span class="menu-text">Dashboard</span></a></li>
+        <li><a href="{{ url_for('doctor.appointments') }}" class="{% if request.endpoint == 'doctor.appointments' %}active{% endif %}">📅 <span class="menu-text">Assigned Schedule</span></a></li>
+        <li><a href="{{ url_for('doctor.patients') }}" class="{% if request.endpoint == 'doctor.patients' %}active{% endif %}">👨‍👩‍👧‍👦 <span class="menu-text">My Patients</span></a></li>
+        <li><a href="{{ url_for('doctor.add_record') }}" class="{% if request.endpoint == 'doctor.add_record' %}active{% endif %}">✍️ <span class="menu-text">Add Diagnosis</span></a></li>
+      {% endif %}
+    </ul>
+
+    <div class="sidebar-footer">
+      <a href="{{ url_for('auth.logout') }}" class="logout-btn">
+        🚪 <span class="logout-text">Sign Out</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <div class="main-wrapper">
+    <header class="topbar">
+      <div class="topbar-title">{% block header_title %}MedTrack Portal{% endblock %}</div>
+      <div class="user-profile-summary">
+        <div class="user-avatar">{{ current_user.name[0] if current_user.name else 'U' }}</div>
+        <div class="user-details">
+          <span class="user-name">{{ current_user.name }}</span>
+          <span class="user-role">{{ current_user.role }}</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="content-area">
+      <!-- System Status Banner -->
+      <div class="system-status-banner {% if not is_mock_mode %}aws-active{% else %}mock-active{% endif %}">
+        <div>
+          <span class="status-indicator {% if not is_mock_mode %}green{% else %}blue{% endif %}"></span>
+          {% if not is_mock_mode %}
+            <strong>AWS Cloud Live:</strong> Connected to Amazon DynamoDB (Region: <code>{{ aws_region }}</code>) & AWS SNS.
+          {% else %}
+            <strong>Demo / Local Development Mode:</strong> Using In-Memory Storage & Simulated SNS Service.
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Flash Alert Messages -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+              <span>{{ message }}</span>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="app-footer">
+      &copy; 2026 MedTrack Healthcare Management System &bull; Powered by AWS (EC2, DynamoDB, SNS) & Python Flask
+    </footer>
+  </div>
+</div>
+
+{% else %}
+
+<!-- Standalone / Unauthenticated Container (Login / Register / Errors) -->
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div style="max-width: 440px; margin: 20px auto 0 auto;">
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">
+            <span>{{ message }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block auth_content %}
+    {% if error_message %}
+      <div class="auth-page">
+        <div class="auth-card" style="text-align: center;">
+          <h2 style="color: var(--danger-color); margin-bottom: 12px;">{{ page_title }}</h2>
+          <p style="color: var(--text-muted); margin-bottom: 20px;">{{ error_message }}</p>
+          <a href="{{ url_for('auth.login') }}" class="btn btn-primary">Return to Login</a>
+        </div>
+      </div>
+    {% endif %}
+  {% endblock %}
+</main>
+
+{% endif %}
+
+</body>
+</html>

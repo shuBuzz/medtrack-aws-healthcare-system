@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In - MedTrack Healthcare Portal{% endblock %}
+
+{% block auth_content %}
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="auth-logo">
+        <span style="background: var(--primary-color); color: #fff; width: 36px; height: 36px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-weight: bold;">+</span>
+        MedTrack
+      </div>
+      <p class="auth-subtitle">AWS Cloud Healthcare Management System</p>
+    </div>
+
+    <!-- Role Selection Tabs -->
+    <div class="role-tabs">
+      <button type="button" class="role-tab {% if selected_role == 'patient' %}active{% endif %}" onclick="setRole('patient')">Patient</button>
+      <button type="button" class="role-tab {% if selected_role == 'doctor' %}active{% endif %}" onclick="setRole('doctor')">Doctor</button>
+      <button type="button" class="role-tab {% if selected_role == 'admin' %}active{% endif %}" onclick="setRole('admin')">Admin</button>
+    </div>
+
+    <form method="POST" action="{{ url_for('auth.login') }}">
+      <input type="hidden" name="role" id="role_input" value="{{ selected_role or 'patient' }}">
+
+      <div class="form-group">
+        <label class="form-label" for="email">Email Address</label>
+        <input type="email" class="form-control" id="email" name="email" value="{{ email or '' }}" placeholder="name@example.com" required autofocus>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input type="password" class="form-control" id="password" name="password" placeholder="Enter your password" required>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">
+        Sign In as <span id="role_label" style="text-transform: capitalize; margin-left: 4px;">{{ selected_role or 'Patient' }}</span>
+      </button>
+    </form>
+
+    <div style="margin-top: 24px; text-align: center; font-size: 0.88rem; color: var(--text-muted);">
+      Don't have a patient account? <a href="{{ url_for('auth.register') }}" style="font-weight: 600;">Register Here</a>
+    </div>
+
+    <!-- Demo Credentials Helper -->
+    <div style="margin-top: 24px; padding: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 0.8rem;">
+      <strong style="color: var(--text-dark);">Demo Quick Logins:</strong>
+      <div style="margin-top: 6px; display: grid; gap: 4px;">
+        <div><strong>Admin:</strong> <code>admin@medtrack.com</code> / <code>admin123</code></div>
+        <div><strong>Doctor:</strong> <code>sarah.jenkins@medtrack.com</code> / <code>doctor123</code></div>
+        <div><strong>Patient:</strong> <code>john.doe@example.com</code> / <code>patient123</code></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function setRole(roleName) {
+    document.getElementById('role_input').value = roleName;
+    document.getElementById('role_label').innerText = roleName;
+    const tabs = document.querySelectorAll('.role-tab');
+    tabs.forEach(tab => {
+      if (tab.innerText.toLowerCase() === roleName) {
+        tab.classList.add('active');
+      } else {
+        tab.classList.remove('active');
+      }
+    });
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - MedTrack Patient{% endblock %}
+{% block header_title %}Patient Profile Settings{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+  <div class="card-header">
+    <h3 class="card-title">Personal Demographics & Contact Details</h3>
+  </div>
+  <div class="card-body">
+    <form method="POST" action="{{ url_for('patient.profile') }}">
+      <div class="form-group">
+        <label class="form-label">Patient ID</label>
+        <input type="text" class="form-control" value="{{ patient.patient_id }}" readonly style="background-color: #f1f5f9; cursor: not-allowed;">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="email">Email Address</label>
+        <input type="email" class="form-control" id="email" value="{{ patient.email }}" readonly style="background-color: #f1f5f9; cursor: not-allowed;">
+        <small style="color: var(--text-muted);">Email address cannot be changed.</small>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="name">Full Name</label>
+        <input type="text" class="form-control" id="name" name="name" value="{{ patient.name }}" required>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="phone">Phone Number</label>
+          <input type="tel" class="form-control" id="phone" name="phone" value="{{ patient.phone }}" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="age">Age</label>
+          <input type="number" class="form-control" id="age" name="age" value="{{ patient.age }}" min="1" max="120" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="gender">Gender</label>
+        <select class="form-select" id="gender" name="gender" required>
+          <option value="Male" {% if patient.gender == 'Male' %}selected{% endif %}>Male</option>
+          <option value="Female" {% if patient.gender == 'Female' %}selected{% endif %}>Female</option>
+          <option value="Other" {% if patient.gender == 'Other' %}selected{% endif %}>Other</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="address">Address</label>
+        <input type="text" class="form-control" id="address" name="address" value="{{ patient.address }}" required>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%;">
+        Save Profile Changes
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Book Appointment - MedTrack Patient{% endblock %}
+{% block header_title %}Schedule Doctor Appointment{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 650px; margin: 0 auto;">
+  <div class="card-header">
+    <h3 class="card-title">Book a Healthcare Consultation</h3>
+  </div>
+  <div class="card-body">
+    <form method="POST" action="{{ url_for('patient.book') }}">
+      <div class="form-group">
+        <label class="form-label" for="doctor_id">Select Doctor & Specialization</label>
+        <select class="form-select" id="doctor_id" name="doctor_id" required>
+          <option value="">-- Choose Attending Doctor --</option>
+          {% for doc in doctors %}
+            <option value="{{ doc.doctor_id }}">{{ doc.name }} ({{ doc.specialization }})</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="appointment_date">Preferred Date</label>
+          <input type="date" class="form-control" id="appointment_date" name="appointment_date" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="appointment_time">Preferred Time Slot</label>
+          <select class="form-select" id="appointment_time" name="appointment_time" required>
+            <option value="">-- Select Time Slot --</option>
+            <option value="09:00 AM">09:00 AM</option>
+            <option value="10:00 AM">10:00 AM</option>
+            <option value="11:00 AM">11:00 AM</option>
+            <option value="02:00 PM">02:00 PM</option>
+            <option value="03:00 PM">03:00 PM</option>
+            <option value="04:00 PM">04:00 PM</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="reason">Reason for Visit / Symptoms</label>
+        <textarea class="form-control" id="reason" name="reason" placeholder="Describe your reason for consultation or symptoms..." required></textarea>
+      </div>
+
+      <div style="background-color: #f8fafc; border: 1px dashed #cbd5e1; padding: 12px 16px; border-radius: 6px; margin-bottom: 20px; font-size: 0.85rem; color: var(--text-muted);">
+        🔔 <strong>Notification Alert:</strong> Booking this appointment will send an automatic confirmation request via AWS SNS.
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%;">
+        Submit Appointment Request
+      </button>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Set minimum date to today
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('appointment_date').setAttribute('min', today);
+</script>
+{% endblock %}

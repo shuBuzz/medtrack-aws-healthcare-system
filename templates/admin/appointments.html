@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Appointments - MedTrack Admin{% endblock %}
+{% block header_title %}System Appointments Directory{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">All System Appointments ({{ appointments|length }})</h3>
+  </div>
+  <div class="card-body" style="padding: 0;">
+    {% if appointments %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Patient</th>
+              <th>Doctor</th>
+              <th>Date & Time</th>
+              <th>Reason</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for appt in appointments %}
+              <tr>
+                <td><code>{{ appt.appointment_id }}</code></td>
+                <td><strong>{{ appt.patient_name }}</strong></td>
+                <td>{{ appt.doctor_name }} <br><small style="color: var(--text-muted);">{{ appt.doctor_specialization }}</small></td>
+                <td>{{ appt.appointment_date }} at {{ appt.appointment_time }}</td>
+                <td>{{ appt.reason }}</td>
+                <td>
+                  <span class="badge badge-{{ appt.status.lower() }}">{{ appt.status }}</span>
+                </td>
+                <td>
+                  <form method="POST" action="{{ url_for('admin.update_status', appointment_id=appt.appointment_id) }}" style="display: flex; gap: 4px;">
+                    <select name="status" class="form-select" style="padding: 4px 8px; font-size: 0.8rem; width: auto;">
+                      <option value="Confirmed" {% if appt.status == 'Confirmed' %}selected{% endif %}>Confirm</option>
+                      <option value="Completed" {% if appt.status == 'Completed' %}selected{% endif %}>Complete</option>
+                      <option value="Cancelled" {% if appt.status == 'Cancelled' %}selected{% endif %}>Cancel</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary btn-sm">Update</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-state-icon">📅</div>
+        <p>No appointments found in the system.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

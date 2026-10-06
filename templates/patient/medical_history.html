@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Medical History - MedTrack Patient{% endblock %}
+{% block header_title %}My Medical Records & Prescriptions{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Clinical History & Prescriptions ({{ records|length }})</h3>
+  </div>
+  <div class="card-body" style="padding: 0;">
+    {% if records %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Record ID</th>
+              <th>Date</th>
+              <th>Doctor</th>
+              <th>Diagnosis</th>
+              <th>Prescription</th>
+              <th>Clinical Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in records %}
+              <tr>
+                <td><code>{{ r.record_id }}</code></td>
+                <td>{{ r.created_at }}</td>
+                <td><strong>{{ r.doctor_name }}</strong></td>
+                <td><strong style="color: var(--primary-color);">{{ r.diagnosis }}</strong></td>
+                <td><code>{{ r.prescription }}</code></td>
+                <td>{{ r.notes or 'N/A' }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-state-icon">📋</div>
+        <p>No diagnosis or prescription records have been logged yet.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

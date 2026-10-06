@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Add Medical Record - MedTrack Doctor{% endblock %}
+{% block header_title %}Log Patient Diagnosis & Prescription{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 650px; margin: 0 auto;">
+  <div class="card-header">
+    <h3 class="card-title">New Diagnosis & Prescription Entry</h3>
+  </div>
+  <div class="card-body">
+    <form method="POST" action="{{ url_for('doctor.add_record') }}">
+      <div class="form-group">
+        <label class="form-label" for="appointment_id">Related Appointment (Optional)</label>
+        <select class="form-select" id="appointment_id" name="appointment_id" onchange="autoFillPatient()">
+          <option value="">-- Select Appointment --</option>
+          {% for appt in appointments %}
+            <option value="{{ appt.appointment_id }}" data-patient-id="{{ appt.patient_id }}" {% if selected_appt_id == appt.appointment_id %}selected{% endif %}>
+              {{ appt.appointment_id }} - {{ appt.patient_name }} ({{ appt.appointment_date }})
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="patient_id">Select Patient</label>
+        <select class="form-select" id="patient_id" name="patient_id" required>
+          <option value="">-- Select Patient --</option>
+          {% for p in patients %}
+            <option value="{{ p.patient_id }}">{{ p.name }} (ID: {{ p.patient_id }})</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="diagnosis">Clinical Diagnosis</label>
+        <input type="text" class="form-control" id="diagnosis" name="diagnosis" placeholder="e.g. Acute Bronchitis, Essential Hypertension" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="prescription">Rx / Prescribed Medication & Dosage</label>
+        <textarea class="form-control" id="prescription" name="prescription" placeholder="e.g. Amoxicillin 500mg - 1 tablet three times daily for 7 days" required></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="notes">Clinical Notes & Follow-up Instructions</label>
+        <textarea class="form-control" id="notes" name="notes" placeholder="e.g. Patient advised bed rest, increased fluid intake. Follow up in 2 weeks."></textarea>
+      </div>
+
+      <div style="background-color: #f8fafc; border: 1px dashed #cbd5e1; padding: 12px 16px; border-radius: 6px; margin-bottom: 20px; font-size: 0.85rem; color: var(--text-muted);">
+        🔔 <strong>Notification Alert:</strong> Submitting this diagnosis will automatically trigger an SNS notification alert to the patient.
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%;">
+        Save Diagnosis & Send Notification
+      </button>
+    </form>
+  </div>
+</div>
+
+<script>
+  function autoFillPatient() {
+    const apptSelect = document.getElementById('appointment_id');
+    const patientSelect = document.getElementById('patient_id');
+    const selectedOption = apptSelect.options[apptSelect.selectedIndex];
+    const patientId = selectedOption.getAttribute('data-patient-id');
+    if (patientId) {
+      patientSelect.value = patientId;
+    }
+  }
+
+  // Trigger autofill on initial page load if preselected
+  window.addEventListener('DOMContentLoaded', () => {
+    autoFillPatient();
+  });
+</script>
+{% endblock %}

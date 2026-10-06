@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Dashboard - MedTrack{% endblock %}
+{% block header_title %}Patient Healthcare Portal{% endblock %}
+
+{% block content %}
+<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px;">
+  <div>
+    <h2>Welcome back, {{ patient.name if patient else current_user.name }}!</h2>
+    <p style="color: var(--text-muted); font-size: 0.9rem;">Manage your appointments, prescriptions, and health records</p>
+  </div>
+  <a href="{{ url_for('patient.book') }}" class="btn btn-primary">➕ Book New Appointment</a>
+</div>
+
+<!-- Patient Stats -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-info">
+      <h4>Total Appointments</h4>
+      <div class="stat-number">{{ stats.total_appointments }}</div>
+    </div>
+    <div class="stat-icon icon-blue">📅</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-info">
+      <h4>Upcoming Visits</h4>
+      <div class="stat-number">{{ stats.upcoming_appointments }}</div>
+    </div>
+    <div class="stat-icon icon-amber">⏳</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-info">
+      <h4>Medical Records</h4>
+      <div class="stat-number">{{ stats.total_records }}</div>
+    </div>
+    <div class="stat-icon icon-green">📋</div>
+  </div>
+</div>
+
+<!-- Upcoming Appointments Summary -->
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Upcoming Appointments</h3>
+    <a href="{{ url_for('patient.appointments') }}" class="btn btn-secondary btn-sm">View All</a>
+  </div>
+  <div class="card-body" style="padding: 0;">
+    {% if upcoming_appts %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Doctor</th>
+              <th>Specialization</th>
+              <th>Date & Time</th>
+              <th>Reason</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for appt in upcoming_appts %}
+              <tr>
+                <td><code>{{ appt.appointment_id }}</code></td>
+                <td><strong>{{ appt.doctor_name }}</strong></td>
+                <td>{{ appt.doctor_specialization }}</td>
+                <td>{{ appt.appointment_date }} at {{ appt.appointment_time }}</td>
+                <td>{{ appt.reason }}</td>
+                <td><span class="badge badge-{{ appt.status.lower() }}">{{ appt.status }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-state-icon">📅</div>
+        <p>No upcoming appointments scheduled.</p>
+        <a href="{{ url_for('patient.book') }}" class="btn btn-primary btn-sm" style="margin-top: 10px;">Book Appointment Now</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Recent Prescriptions & Records -->
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Recent Diagnoses & Prescriptions</h3>
+    <a href="{{ url_for('patient.medical_history') }}" class="btn btn-secondary btn-sm">View Full History</a>
+  </div>
+  <div class="card-body" style="padding: 0;">
+    {% if records %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Doctor</th>
+              <th>Diagnosis</th>
+              <th>Prescription</th>
+              <th>Doctor Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in records %}
+              <tr>
+                <td>{{ r.created_at }}</td>
+                <td><strong>{{ r.doctor_name }}</strong></td>
+                <td><strong style="color: var(--primary-color);">{{ r.diagnosis }}</strong></td>
+                <td><code>{{ r.prescription }}</code></td>
+                <td>{{ r.notes or 'N/A' }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-state-icon">📋</div>
+        <p>No medical records logged yet.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
