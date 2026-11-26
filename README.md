@@ -454,3 +454,19 @@ This automatically streams `/var/log/nginx/access.log` and `/var/log/nginx/error
 - **Session Protection**: Flask sessions stored securely; direct URL bypass prevented via custom RBAC decorators.
 - **IAM Authorization**: Zero hardcoded AWS access keys. Authentication is managed dynamically via EC2 IAM Instance Profiles.
 - **Form Sanitization**: Input validation on registration, booking, and clinical records.
+
+## 🎥 Project Demonstration Video
+
+Watch the complete working demonstration of MedTrack – AWS Cloud-Enabled Healthcare Management System.
+
+📺 Click Here to Watch the MedTrack Demo Video
+https://drive.google.com/file/d/18xVwol8mj3jyb03ebQcKkRsNtcY5Aayc/view?usp=drive_link
+
+The demonstration covers:
+
+Project introduction and overview
+Patient Dashboard
+Doctor Dashboard
+Admin Dashboard
+Healthcare management functionalities
+Technology stack and project architecture
